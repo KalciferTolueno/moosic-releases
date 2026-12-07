@@ -1,0 +1,25 @@
+name: Publish Android update channel
+on:
+  push:
+    branches: [channel-v76]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android-channel >/dev/null 2>&1 || gh release create android-channel latest.json \
+            --title "Canal de actualizaciones de Moosic para Android" \
+            --notes "Manifiesto para Ajustes → Actualizaciones en Moosic Android. Las APK firmadas se publican por versión." \
+            --prerelease --verify-tag
+          gh release upload android-channel latest.json --clobber
+      - name: Verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view android-channel --json tagName,isPrerelease,assets
